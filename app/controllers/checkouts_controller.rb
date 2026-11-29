@@ -8,6 +8,12 @@ class CheckoutsController < ApplicationController
 
   # Assume stripe checkout for now; could refactor for google pay later
   def create
+    unless current_user.payment_processor.processor_id
+      @customer = Stripe::Customer.create({
+        email: current_user.email
+      })
+    end
+
     @order = Order.createOrderFromCart!(@cart)
     @cart_items = @cart.cart_items.map do |item|
       product = Variant.find(item[:variant_id])
@@ -116,7 +122,7 @@ class CheckoutsController < ApplicationController
       }
 
     if current_user
-      options[:customer] = current_user.payment_processor.processor_id
+      options[:customer] = current_user.payment_processor.processor_id || @customer.id
       options[:client_reference_id] = current_user.id.to_s
       options[:metadata][:user_id] = current_user.id.to_s
       options[:customer_update][:address] = "auto"
