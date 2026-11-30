@@ -11,6 +11,11 @@ class Craft < ApplicationRecord
 
   validates :name, presence: true
   validates :slug, presence: true, uniqueness: { message: "Name is already taken" }
+  validates :default_price,
+    numericality: { 
+      greater_than: 0,
+      message: ": Must have a price if marked for sale" 
+      }, if: :for_sale?
 
   def cover_image
     images.first
